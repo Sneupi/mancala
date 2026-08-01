@@ -216,7 +216,10 @@ int touch_read_move(u32 pressed)
 void print_debug(GameState s)
 {
     iprintf("\x1b[0;0H");
-    iprintf("PLAYER %d's TURN\n", s.turn + 1);
+    if (is_terminal(s))
+        iprintf("\n[GAME OVER] P%d WINS\n\n", !is_winner_p1(s) + 1);
+    else
+        iprintf("\nPLAYER %d's TURN\n\n", s.turn + 1);
     iprintf(" P2  12  11  10   9   8   7\n");
     iprintf("+--+---+---+---+---+---+---+--+\n");
     iprintf("|  |   |   |   |   |   |   |  |\n");
@@ -228,9 +231,7 @@ void print_debug(GameState s)
     iprintf("|  |   |   |   |   |   |   |  |\n");
     iprintf("|  |   |   |   |   |   |   |  |\n");
     iprintf("|  |   |   |   |   |   |   |  |\n");
-    iprintf("|  |   |   |   |   |   |   |  |\n");
     iprintf("|  |---+---+---+---+---+---|  |\n");
-    iprintf("|  |   |   |   |   |   |   |  |\n");
     iprintf("|  |   |   |   |   |   |   |  |\n");
     iprintf("|  |   |   |   |   |   |   |  |\n");
     iprintf("|  |   |   |   |   |   |   |  |\n");
@@ -243,4 +244,3 @@ void print_debug(GameState s)
     iprintf("+--+---+---+---+---+---+---+--+\n");
     iprintf("     0   1   2   3   4   5  P1\n");
 }
-
