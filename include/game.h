@@ -43,9 +43,10 @@ int heuristic(GameState state, int maximizingPlayer);
 int minimax(GameState state, int depth, int maximizingPlayer);
 int pick_move(GameState state, int lookahead);
 
+// CONTROL ====================================================================
+
+int touch_read_move(u32 pressed);
+
 // DEBUG ======================================================================
 
-void print_legal_moves(GameState state);
-void print_board(GameState s);
-int touch_read_move();
-int run_console(GameState *s);
+void print_debug(GameState s);

@@ -190,22 +190,33 @@ int pick_move(GameState state, int lookahead)
     return bestMove;
 }
 
-// DEBUG ======================================================================
+// CONTROL ====================================================================
 
-void print_legal_moves(GameState state)
+int touch_read_move(u32 pressed)
 {
-    iprintf("LEGAL MOVES: ");
-    for (int i = 0; i < 14; i++)
-        if (is_move_legal(i, state))
-            iprintf("%d%s", i, ", ");
-    iprintf("\n");
+    touchPosition touch;
+    touchRead(&touch);
+
+    // 256x192 screen to 8x2 grid
+    int x = touch.px / 32;
+    int y = touch.py / 96;
+    // remap 0->1, 7->6 (nearest pit)
+    if (x == 0)
+        x = 1;
+    if (x == 7)
+        x = 6;
+    // remap range [1,6] to [0,5]
+    x--;
+    // calc array index (move) from coords
+    return (y) ? x : 12 - x;
 }
 
-void print_board(GameState s)
+// DEBUG ======================================================================
+
+void print_debug(GameState s)
 {
     iprintf("\x1b[0;0H");
     iprintf("PLAYER %d's TURN\n", s.turn + 1);
-    // print_legal_moves(s);
     iprintf(" P2  12  11  10   9   8   7\n");
     iprintf("+--+---+---+---+---+---+---+--+\n");
     iprintf("|  |   |   |   |   |   |   |  |\n");
@@ -233,57 +244,3 @@ void print_board(GameState s)
     iprintf("     0   1   2   3   4   5  P1\n");
 }
 
-int touch_read_move()
-{
-    const int x0 = 480; // coord top left pit x
-    const int y0 = 320; // coord top left pit y
-    const int pw = 480; // pit dimension w
-    const int ph = 1120; // pit dimension h
-    const int map[6][2] = {{12,0},{11,1},{10,2},{9,3},{8,4},{7,5}};
-
-    touchPosition touch;
-    int move = -1;
-
-    scanKeys();
-    touchRead(&touch);
-    int pressed = keysDown(); // buttons pressed this loop
-    int held = keysHeld();    // buttons currently held
-
-    if (held & KEY_TOUCH)
-    {
-        move = map[(touch.rawx - x0) / pw][(touch.rawy - y0) / ph];
-        iprintf("TOUCHED (%d, %d) = %d   ", touch.rawx, touch.rawy, move);
-    }
-    return move;
-}
-
-int run_console(GameState *state)
-{
-    int move = -1;
-
-    if (!is_terminal(*state))
-    {
-        print_board(*state);
-
-        // Player 1
-        if (state->turn == 0)
-        {
-            move = touch_read_move();
-        }
-
-        // Player 2 (AI)
-        else
-        {
-            move = pick_move(*state, 6);
-            // move = touch_read_move();
-        }
-
-        *state = apply_move(move, *state);
-        
-        return 1;
-    }
-    else {
-        print_board(*state);
-        return 0;
-    }
-}
