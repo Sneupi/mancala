@@ -1,0 +1,21 @@
+{
+    "configurations": [
+        {
+            "name": "NDS (devkitPro)",
+            // NOTE: for standard devkitPro (Windows) install, change D:/ to C:/
+            "includePath": [
+                "${workspaceRoot}/**",
+                "d:/devkitPro/libnds/include",
+                "d:/devkitPro/calico/include",
+                "d:/devkitPro/devkitARM/arm-none-eabi/include"
+            ],
+            "defines": [
+                "ARM9",
+                "__NDS__"
+            ],
+            "compilerPath": "d:/devkitPro/devkitARM/bin/arm-none-eabi-gcc.exe",
+            "intelliSenseMode": "gcc-arm"
+        }
+    ],
+    "version": 4
+}

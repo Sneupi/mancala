@@ -1,0 +1,17 @@
+{
+    "makefile.configureOnOpen": true,
+    "terminal.integrated.profiles.windows": {
+        "MSYS2 (devkitPro)": {
+            // NOTE: for standard devkitPro (Windows) install, change D:/ to C:/
+            "path": "D:\\devkitPro\\msys2\\usr\\bin\\bash.exe",
+            "args": [
+                "--login",
+                "-i"
+            ],
+            "env": {
+                "CHERE_INVOKING": "1"
+            }
+        }
+    },
+    "terminal.integrated.defaultProfile.windows": "MSYS2 (devkitPro)"
+}
