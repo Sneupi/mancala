@@ -1,4 +1,6 @@
 *.out
 *.elf
 *.nds
+*.lst
 build
+.*/
