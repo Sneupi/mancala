@@ -8,8 +8,8 @@ Mancala for NDS
 #include "game.h"
 
 // auto-generated with grit
-#include "bgTop.h"
-#include "bgBottom.h"
+#include "wood.h"
+#include "wood2.h"
 
 // NOTE: Background map allocation (mapBase) is chunked into 2KB blocks,
 //       while tile/gfx allocation (tileBase) is chunked into 16KB blocks.
@@ -30,7 +30,7 @@ int main(int argc, char *argv[])
 	// SETUP
 	GameState state = NEW_BOARD;
 	PrintConsole console;
-	int bg3;
+	int wood;
 
 	// Set bottom as main
 	lcdMainOnBottom();
@@ -39,26 +39,26 @@ int main(int argc, char *argv[])
 	videoSetMode(MODE_3_2D);
 	vramSetBankA(VRAM_A_MAIN_BG);
 
-	// Enable extended palettes for my very colorful backgrounds. 
+	// Enable extended palettes for my very colorful backgrounds.
 	// Allows bg palette separation from console (which takes over BG_PALETTE)
 	bgExtPaletteEnable();
 
 	// assign backgrounds (console gets its own bg)
 	consoleInit(&console, 0, BgType_Text4bpp, BgSize_T_256x256, 26, 4, true, true);
-	bg3 = bgInit(1, BgType_Text8bpp, BgSize_T_256x256, 25, 0);
+	wood = bgInit(1, BgType_Text8bpp, BgSize_T_256x256, 25, 0);
 
 	// copy graphics & maps to vram
-	dmaCopy(bgBottomTiles, bgGetGfxPtr(bg3), bgBottomTilesLen);
-	dmaCopy(bgBottomMap, bgGetMapPtr(bg3), bgBottomMapLen);
+	dmaCopy(woodTiles, bgGetGfxPtr(wood), woodTilesLen);
+	dmaCopy(woodMap, bgGetMapPtr(wood), woodMapLen);
 
 	// copy palettes to ext'd palette area
 	// there are 16 256-color palettes per bg
 	// use '-mp #' to make grit use # for the slot number
 	// we used '-mp 12' for this bg for demonstrative purposes
 
-	vramSetBankE(VRAM_E_LCD);										  // write via LCD mode
-	dmaCopy(bgBottomPal, &VRAM_E_EXT_PALETTE[1][12], bgBottomPalLen); // bg 1, slot 12
-	vramSetBankE(VRAM_E_BG_EXT_PALETTE);							  // now we can set into palette mode
+	vramSetBankE(VRAM_E_LCD);								 // write via LCD mode
+	dmaCopy(woodPal, &VRAM_E_EXT_PALETTE[1][0], woodPalLen); // bg 1, slot 0
+	vramSetBankE(VRAM_E_BG_EXT_PALETTE);					 // now we can set into palette mode
 
 	while (pmMainLoop())
 	{
@@ -67,7 +67,7 @@ int main(int argc, char *argv[])
 		// DISPLAY
 		bgUpdate();
 		print_debug(state);
-		
+
 		// INPUTS
 		scanKeys();
 		u32 pressed = keysDown();

@@ -4,5 +4,5 @@
 -m -mR8
 -p
 
-# let's use palette slot 12 for demonstrative purposes
--mp 12
+# specify palette slot index
+-mp 0
