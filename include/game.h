@@ -47,6 +47,6 @@ int pick_move(GameState state, int lookahead);
 
 int touch_read_move(u32 pressed);
 
-// DEBUG ======================================================================
+// DISPLAY ====================================================================
 
-void print_debug(GameState s);
+void print_console(GameState s);

@@ -20,5 +20,5 @@ To run the game, load it into any NDS emulator (e.g. [melonDS](https://melonds.k
 | Name  | Description |
 | ------------- | ------------- |
 | [devkitPro](https://devkitpro.org/) | Homebrew toolchain for NDS development (and other Nintendo systems) |
-| [melonDS](https://melonds.kuribo64.net/) | Modern, fast & accurate NDS emulator with debug features |
-| [No$gba](https://www.nogba.com/) | NDS emulator with amazing debug view (look for "Debug Version") |
+| [melonDS](https://melonds.kuribo64.net/) | Modern, fast & accurate NDS emulator |
+| [No$gba](https://www.nogba.com/) | NDS emulator with amazing Debug Version |

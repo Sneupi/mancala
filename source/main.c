@@ -66,7 +66,7 @@ int main(int argc, char *argv[])
 
 		// DISPLAY
 		bgUpdate();
-		print_debug(state);
+		print_console(state);
 
 		// INPUTS
 		scanKeys();
