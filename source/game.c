@@ -69,6 +69,7 @@ GameState apply_move(int move, GameState s)
     }
 
     // special cond. free turn (if in store, skip opp)
+    s.lastTurn = s.turn; // set last before updating it
     if (move != STORE(s.turn))
         s.turn = !s.turn;
 

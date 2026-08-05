@@ -30,6 +30,7 @@ typedef struct
     int b[14];
     int turn; // 0 (P1), 1 (P2)
     int lastMove;
+    int lastTurn;
 } GameState;
 
 // GAME LOGIC =================================================================

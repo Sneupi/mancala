@@ -8,6 +8,7 @@ Mancala for NDS
 #include "game.h"
 #include "io.h"
 #include "sprites.h"
+#include "game.h"
 
 // auto-generated with grit
 #include "wood.h"
@@ -31,7 +32,7 @@ Mancala for NDS
 // mancala graphics & game state
 PrintConsole console;
 int wood, wood2;
-Sprite sprites[48];
+Sprite sprites[48]; // seeds
 GameState state = NEW_BOARD;
 
 Zone seedZone(int index, Zone z)
@@ -68,6 +69,92 @@ Zone seedZone(int index, Zone z)
 		z.y1 -= 40;
 	}
 	return z;
+}
+
+bool mc_isAnimating()
+{
+	for (int i = 0; i < 48; i++)
+	{
+		// at least one seed sprite is still moving about
+		if ((sprites[i].xf - sprites[i].x) || (sprites[i].yf - sprites[i].y))
+			return true;
+	}
+	return false;
+}
+
+bool mc_isGraphicsMatchState()
+{
+	int oldB[14] = {0}; // game board as displayed by sprites
+
+	// determine pits associated with each seed
+	for (int i = 0; i < 48; i++)
+	{
+		int pitIndex = pixel_to_index(sprites[i].x, sprites[i].y);
+		if (pitIndex < 0 || pitIndex > 13)
+			return false;
+		oldB[pitIndex]++;
+	}
+	// determine if sprites reflect game state
+	for (int i = 0; i < 14; i++)
+		if (oldB[i] != state.b[i])
+			return false;
+	return true;
+}
+
+static void mc_randomSeedPoint(int pitIndex, int *x, int *y)
+{
+	Zone zone = seedZone(pitIndex, index_to_zone(pitIndex));
+	*x = zone.x0 + (rand() % (zone.x1 - zone.x0));
+	*y = zone.y0 + (rand() % (zone.y1 - zone.y0));
+}
+
+void mc_redistSeeds()
+{
+	if (mc_isGraphicsMatchState())
+		return;
+
+	int occupied[14] = {0};
+	int excess[14] = {0};
+	int deficit[14] = {0};
+	int spriteZone[48];
+
+	// determine where each sprite currently lives
+	for (int i = 0; i < 48; i++)
+	{
+		int pitIndex = pixel_to_index(sprites[i].x, sprites[i].y);
+		spriteZone[i] = pitIndex;
+		if (pitIndex >= 0 && pitIndex <= 13)
+			occupied[pitIndex]++;
+	}
+
+	// compute surplus and shortage for each board zone
+	for (int i = 0; i < 14; i++)
+	{
+		excess[i] = occupied[i] - state.b[i];
+		deficit[i] = state.b[i] - occupied[i];
+	}
+
+	int targetZone = 0;
+	for (int i = 0; i < 48; i++)
+	{
+		int sourceZone = spriteZone[i];
+		if (sourceZone < 0 || sourceZone > 13)
+			continue;
+
+		// only move sprites out of zones that currently have too many seeds
+		if (excess[sourceZone] <= 0)
+			continue;
+
+		while (targetZone < 14 && deficit[targetZone] <= 0)
+			targetZone++;
+
+		if (targetZone >= 14)
+			break;
+
+		mc_randomSeedPoint(targetZone, &sprites[i].xf, &sprites[i].yf);
+		excess[sourceZone]--;
+		deficit[targetZone]--;
+	}
 }
 
 void mc_initGraphics()
@@ -136,7 +223,7 @@ void mc_initGraphics()
 			sprites[seedID].yf = zone.y0 + (rand() % (zone.y1 - zone.y0));
 
 			sprites[seedID].oam = &OAMCopy[seedID]; // reserve oam slot for this seed
-			sprites[seedID].gfxID = 0;			  // first/only sprite gfx (slot 0)
+			sprites[seedID].gfxID = 0;				// first/only sprite gfx (slot 0)
 
 			// set up our sprites OAM entry attributes
 			sprites[seedID].oam->attribute[0] = ATTR0_COLOR_16 | ATTR0_SQUARE;
@@ -145,7 +232,6 @@ void mc_initGraphics()
 			seedID++;
 		}
 	}
-
 }
 
 void mc_updateGraphics()
@@ -172,7 +258,8 @@ int main(int argc, char *argv[])
 		scanKeys();
 		u32 pressed = keysDown();
 
-		if (!is_terminal(state))
+		// GAME MOVE SELECT
+		if (!mc_isAnimating() && !is_terminal(state))
 		{
 			// PLAYER 2 (AI)
 			if (state.turn == 1)
@@ -180,6 +267,9 @@ int main(int argc, char *argv[])
 			// PLAYER 1 (if touchpad ready)
 			else if (pressed & KEY_TOUCH)
 				state = apply_move(touch_read_move(pressed), state);
+
+			// update gfx state to new state
+			mc_redistSeeds();
 		}
 	}
 	return 0;
