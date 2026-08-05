@@ -1,6 +1,5 @@
 #include <stdio.h>
 #include <limits.h>
-#include <nds.h>
 #include "game.h"
 
 int sum(int i, int j, int *arr)
@@ -89,6 +88,7 @@ GameState apply_move(int move, GameState s)
         }
     }
 
+    s.lastMove = move;
     return s;
 }
 
@@ -188,42 +188,4 @@ int pick_move(GameState state, int lookahead)
     }
 
     return bestMove;
-}
-
-// CONTROL ====================================================================
-
-int touch_read_move(u32 pressed)
-{
-    touchPosition touch;
-    touchRead(&touch);
-
-    // 256x192 screen to 8x2 grid
-    int x = touch.px / 32;
-    int y = touch.py / 96;
-    // remap 0->1, 7->6 (nearest pit)
-    if (x == 0)
-        x = 1;
-    if (x == 7)
-        x = 6;
-    // remap range [1,6] to [0,5]
-    x--;
-    // calc array index (move) from coords
-    return (y) ? x : 12 - x;
-}
-
-// DISPLAY ====================================================================
-
-void print_console(GameState s)
-{
-    if (is_terminal(s))
-        iprintf("\x1b[1;1H[GAME OVER] P%d WINS", !is_winner_p1(s) + 1);
-    else
-        iprintf("\x1b[1;1HPLAYER %d's TURN", s.turn + 1);
-
-    iprintf("\x1b[4;1H%2d  %2d  %2d  %2d  %2d  %2d  %2d",
-            s.b[13], s.b[12], s.b[11], s.b[10],
-            s.b[9], s.b[8], s.b[7]);
-    iprintf("\x1b[19;5H%2d  %2d  %2d  %2d  %2d  %2d  %2d",
-            s.b[0], s.b[1], s.b[2], s.b[3],
-            s.b[4], s.b[5], s.b[6]);
 }

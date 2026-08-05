@@ -6,6 +6,7 @@ Mancala for NDS
 #include <nds.h>
 #include <stdio.h>
 #include "game.h"
+#include "io.h"
 
 // auto-generated with grit
 #include "wood.h"
@@ -62,12 +63,12 @@ int main(int argc, char *argv[])
 	// use '-mp #' to make grit use # for the slot number
 	// we used '-mp 12' for this bg for demonstrative purposes
 
-	vramSetBankE(VRAM_E_LCD);								 // write via LCD mode
-	vramSetBankH(VRAM_H_LCD);								 
+	vramSetBankE(VRAM_E_LCD); // write via LCD mode
+	vramSetBankH(VRAM_H_LCD);
 	dmaCopy(woodPal, &VRAM_E_EXT_PALETTE[1][0], woodPalLen); // bg 1, slot 0
 	dmaCopy(wood2Pal, &VRAM_H_EXT_PALETTE[1][0], wood2PalLen);
-	vramSetBankE(VRAM_E_BG_EXT_PALETTE);					 // now we can set into palette mode
-	vramSetBankH(VRAM_H_SUB_BG_EXT_PALETTE);					 
+	vramSetBankE(VRAM_E_BG_EXT_PALETTE); // now we can set into palette mode
+	vramSetBankH(VRAM_H_SUB_BG_EXT_PALETTE);
 
 	while (pmMainLoop())
 	{

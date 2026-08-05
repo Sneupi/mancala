@@ -11,7 +11,7 @@
 #define PIT_START(turn) ((turn) ? P2S : P1S) // Pit start of current turn
 #define PIT_END(turn) ((turn) ? P2E : P1E)   // Pit end of current turn
 
-#define NEW_BOARD {{4, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 4, 4, 0}, 0}
+#define NEW_BOARD {{4, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 4, 4, 0}, 0, -1}
 
 typedef struct
 {
@@ -28,6 +28,7 @@ typedef struct
      */
     int b[14];
     int turn; // 0 (P1), 1 (P2)
+    int lastMove;
 } GameState;
 
 // GAME LOGIC =================================================================
@@ -42,11 +43,3 @@ GameState apply_move(int i, GameState state);
 int heuristic(GameState state, int maximizingPlayer);
 int minimax(GameState state, int depth, int maximizingPlayer);
 int pick_move(GameState state, int lookahead);
-
-// CONTROL ====================================================================
-
-int touch_read_move(u32 pressed);
-
-// DISPLAY ====================================================================
-
-void print_console(GameState s);
