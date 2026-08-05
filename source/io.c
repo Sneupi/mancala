@@ -7,22 +7,39 @@
 
 Zone index_to_zone(int boardIndex)
 {
-    Zone zone;
-    if (boardIndex >= 0 && boardIndex <= 6)
-    {
-        zone.x0 = (boardIndex + 1) * 32;
-        zone.x1 = zone.x0 + 32;
-        zone.y0 = (boardIndex == 6) ? 0 : 96;
-        zone.y1 = 192;
-    }
-    else if (boardIndex >= 7 && boardIndex <= 13)
-    {
-        zone.x0 = (13 - boardIndex) * 32;
-        zone.x1 = zone.x1 + 32;
-        zone.y0 = 0;
-        zone.y1 = (boardIndex == 13) ? 192 : 96;
-    }
-    return zone;
+    // board indices
+    // | 13 | 12 | 11 | 10 |  9 |  8 |  7 |    |
+    // |    |  0 |  1 |  2 |  3 |  4 |  5 |  6 |
+    // to zones {x0,x1,y0,y1}
+    // | {0,32,0,192} | {32,64,0,96}   | {64,96,0,96}   | {96,128,0,96}   | {128,160,0,96}   | {160,192,0,96}   | {192,224,0,96}   |                 |
+    // |              | {32,64,96,192} | {64,96,96,192} | {96,128,96,192} | {128,160,96,192} | {160,192,96,192} | {192,224,96,192} | {224,256,0,192} |
+    int i = boardIndex;
+
+    if (i >= 0 && i <= 5)
+        return (Zone){(i + 1) * 32,
+                      (i + 2) * 32,
+                      96,
+                      192};
+
+    if (i == 6)
+        return (Zone){224,
+                      256,
+                      0,
+                      192};
+
+    if (i >= 7 && i <= 12)
+        return (Zone){(13 - i) * 32,
+                      (14 - i) * 32,
+                      0,
+                      96};
+
+    if (i == 13)
+        return (Zone){0,
+                      32,
+                      0,
+                      192};
+
+    return (Zone){0}; // null
 }
 
 int pixel_to_index(int px, int py)

@@ -13,6 +13,7 @@
 
 #define NEW_BOARD {{4, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 4, 4, 0}, 0, -1}
 
+// mancala gamestate
 typedef struct
 {
     /*
